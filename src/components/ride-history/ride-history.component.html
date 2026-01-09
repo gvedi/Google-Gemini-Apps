@@ -1,0 +1,110 @@
+
+<div class="max-w-4xl mx-auto space-y-8">
+  <div class="flex items-center justify-between border-b pb-4">
+    <h1 class="text-2xl font-bold text-gray-900">Ride Audit & History</h1>
+    <span class="text-sm text-gray-500">Track your journey</span>
+  </div>
+
+  <!-- Hosted Section -->
+  <section>
+    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+      <span class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full">Driver</span>
+      Rides Hosted by You
+    </h2>
+    <div class="space-y-4">
+      @for (ride of hostedRides(); track ride.id) {
+         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <div>
+               <div class="flex items-center gap-2 text-gray-900 font-bold text-lg">
+                 <span>{{ ride.source }}</span>
+                 <span class="text-gray-400">&rarr;</span>
+                 <span>{{ ride.destination }}</span>
+               </div>
+               <p class="text-sm text-gray-500">{{ ride.date }} • {{ ride.time }}</p>
+               
+               <!-- Passenger Info for Host -->
+               <div class="mt-3 flex items-center gap-4 text-xs text-gray-600 bg-gray-50 p-2 rounded-md border border-gray-100 w-fit">
+                 <div class="flex items-center gap-1.5">
+                   <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                   </svg>
+                   <span>Passengers: <span class="font-bold text-gray-900">{{ ride.seats - ride.availableSeats }}</span> / {{ ride.seats }}</span>
+                 </div>
+                 <div class="w-px h-4 bg-gray-300"></div>
+                 <span class="text-gray-500">{{ ride.availableSeats }} seats open</span>
+               </div>
+
+            </div>
+            <div class="flex justify-between sm:block sm:text-right w-full sm:w-auto">
+               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold inline-block mb-1" 
+                     [class.bg-green-100]="ride.status === 'open'" [class.text-green-800]="ride.status === 'open'"
+                     [class.bg-gray-100]="ride.status === 'completed'" [class.text-gray-800]="ride.status === 'completed'"
+                     [class.bg-orange-100]="ride.status === 'booked'" [class.text-orange-800]="ride.status === 'booked'">
+                 {{ ride.status | uppercase }}
+               </span>
+               <p class="text-indigo-600 font-bold text-xl sm:mt-1">${{ ride.price }}</p>
+               <a [routerLink]="['/ride', ride.id]" class="text-sm text-indigo-600 hover:underline mt-1 block">View Details</a>
+            </div>
+         </div>
+      } @empty {
+         <div class="bg-gray-50 p-6 rounded-lg text-center text-gray-500 italic">
+           No rides hosted yet. <a routerLink="/post" class="text-indigo-600 underline">Post one now?</a>
+         </div>
+      }
+    </div>
+  </section>
+
+  <!-- Booked Section -->
+  <section>
+    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+      <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Passenger</span>
+      Rides Taken
+    </h2>
+    <div class="space-y-4">
+       @for (item of bookedRides(); track item.booking.id) {
+         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <div>
+               <div class="flex items-center gap-2 text-gray-900 font-bold text-lg">
+                 <span>{{ item.ride?.source }}</span>
+                 <span class="text-gray-400">&rarr;</span>
+                 <span>{{ item.ride?.destination }}</span>
+               </div>
+               <p class="text-sm text-gray-500">{{ item.ride?.date }} • {{ item.ride?.time }}</p>
+               
+               <div class="mt-2 space-y-2">
+                 <!-- Host Info -->
+                 <div class="flex items-center gap-2">
+                   <img [src]="'https://ui-avatars.com/api/?name=' + item.ride?.hostName + '&background=random'" class="w-5 h-5 rounded-full">
+                   <span class="text-xs text-gray-600">Host: {{ item.ride?.hostName }}</span>
+                 </div>
+                 
+                 <!-- Passenger Info for Traveler -->
+                 @if (item.ride) {
+                   <div class="flex items-center gap-2 text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded w-fit">
+                      <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                      <span>Total Passengers on board: <span class="font-semibold">{{ item.ride.seats - item.ride.availableSeats }}</span> / {{ item.ride.seats }}</span>
+                   </div>
+                 }
+               </div>
+
+            </div>
+            <div class="flex justify-between sm:block sm:text-right w-full sm:w-auto">
+               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold inline-block mb-1"
+                  [class.bg-blue-100]="item.booking.status === 'confirmed'" [class.text-blue-800]="item.booking.status === 'confirmed'"
+                  [class.bg-green-100]="item.booking.status === 'paid'" [class.text-green-800]="item.booking.status === 'paid'">
+                 {{ item.booking.status | uppercase }}
+               </span>
+               <p class="text-gray-900 font-bold text-xl sm:mt-1">${{ item.ride?.price }}</p>
+               <a [routerLink]="['/ride', item.ride?.id]" class="text-sm text-indigo-600 hover:underline mt-1 block">View Details</a>
+            </div>
+         </div>
+       } @empty {
+         <div class="bg-gray-50 p-6 rounded-lg text-center text-gray-500 italic">
+            No bookings found. <a routerLink="/search" class="text-indigo-600 underline">Find a ride?</a>
+         </div>
+       }
+    </div>
+  </section>
+</div>
